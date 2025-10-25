@@ -24,3 +24,29 @@ export const showBook = async (id) => {
     throw error
   }
 }
+
+export const updateBook = async (id, data) => {
+  try {
+    const response = await API.post(`/books/${id}`, data, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    return response.data
+  } catch (error) {
+    console.log(error);
+    throw error
+  }
+}
+
+export const deleteBook = async (id) => {
+  try {
+    const response = await API.post(`/books/${id}`, {
+      _method: 'DELETE'
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Delete error:', error);
+    throw error;
+  }
+}

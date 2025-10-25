@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getBooks } from "../../../_services/books";
+import { getBooks, deleteBook } from "../../../_services/books";
 import { getGenres } from "../../../_services/genres";
 import { getAuthors } from "../../../_services/authors";
 
@@ -39,6 +39,15 @@ export default function AdminBooks() {
   const toogleDropdown = (id) => {
     setOpenDropdownId(openDropdownId === id ? null : id);
   };
+
+    const handleDelete = async (id) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this book?");
+
+    if (confirmDelete) {
+      await deleteBook(id);
+      setBooks(books.filter((book) => book.id !== id));
+    }
+  }
 
   return (
     <>
@@ -172,22 +181,34 @@ export default function AdminBooks() {
                                 <Link
                                   to={`/admin/books/${book.id}/edit`}
                                   className="block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                                  onClick={(e) => {
+                                    console.log("Edit link clicked for book:", book.id);
+                                    console.log("Navigation path:", `/admin/books/${book.id}/edit`);
+                                  }}
                                 >
                                   Edit
                                 </Link>
                               </li>
                             </ul>
                             <div className="py-1">
-                              <Link
-                                to="#"
-                                onClick={(e) => {
+                              <button
+                                onClick={async (e) => {
                                   e.preventDefault();
-                                  // Add delete handler here
+                                  if (window.confirm('Are you sure you want to delete this book?')) {
+                                    try {
+                                      await deleteBook(book.id);
+                                      setBooks(books.filter((b) => b.id !== book.id));
+                                      setOpenDropdownId(null);
+                                    } catch (error) {
+                                      console.error('Delete error:', error);
+                                      alert('Failed to delete book. Please try again.');
+                                    }
+                                  }
                                 }}
-                                className="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
+                                className="block w-full text-left py-2 px-4 text-sm text-red-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-red-500 dark:hover:text-red-400"
                               >
                                 Delete
-                              </Link>
+                              </button>
                             </div>
                           </div>
                         )}

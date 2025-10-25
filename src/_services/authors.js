@@ -17,7 +17,11 @@ export const createAuthor = async (data) => {
 
 export const updateAuthor = async (id, data) => {
   try {
-    const response = await API.put(`/authors/${id}`, data);
+    const response = await API.post(`/authors/${id}`, data, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
     return response.data;
   } catch (error) {
     console.log(error);
@@ -27,10 +31,12 @@ export const updateAuthor = async (id, data) => {
 
 export const deleteAuthor = async (id) => {
   try {
-    const response = await API.delete(`/authors/${id}`);
+    const response = await API.post(`/authors/${id}`, {
+      _method: 'DELETE'
+    });
     return response.data;
   } catch (error) {
-    console.log(error);
+    console.error('Delete error:', error);
     throw error;
   }
 };

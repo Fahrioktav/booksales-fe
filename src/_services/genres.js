@@ -27,10 +27,12 @@ export const updateGenre = async (id, data) => {
 
 export const deleteGenre = async (id) => {
   try {
-    const response = await API.delete(`/genres/${id}`);
+    const response = await API.post(`/genres/${id}`, {
+      _method: 'DELETE'
+    });
     return response.data;
   } catch (error) {
-    console.log(error);
+    console.error('Delete error:', error);
     throw error;
   }
 };
