@@ -74,7 +74,7 @@ export default function BookEdit() {
             payload.append("cover_photo", formData.cover_photo);
           }
         } else if (key === "price" || key === "stock" || key === "genre_id" || key === "author_id") {
-          // Convert to numbers and verify they're not empty strings
+          
           const value = parseInt(formData[key]);
           if (!isNaN(value)) {
             payload.append(key, value);
@@ -84,7 +84,6 @@ export default function BookEdit() {
         }
       }
 
-      // Log the payload for debugging
       for (let [key, value] of payload.entries()) {
         console.log(`${key}: ${value}`);
       }

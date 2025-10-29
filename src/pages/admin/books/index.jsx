@@ -129,7 +129,7 @@ export default function AdminBooks() {
                     Author
                   </th>
                   <th scope="col" className="px-4 py-3">
-                    <span className="sr-only">Actions</span>
+                    <span>Actions</span>
                   </th>
                 </tr>
               </thead>
