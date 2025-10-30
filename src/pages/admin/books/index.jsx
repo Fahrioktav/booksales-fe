@@ -51,8 +51,8 @@ export default function AdminBooks() {
 
   return (
     <>
-      <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5 min-h-[calc(100vh-120px)]">
-        <div className="bg-white dark:bg-gray-800 relative shadow-md sm:rounded-lg overflow-hidden min-h-[calc(100vh-120px)]">
+      <div className="w-full">
+        <div className="bg-white dark:bg-gray-800 relative shadow-md sm:rounded-lg overflow-hidden">
           <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
             <div className="w-full md:w-1/2">
               <form className="flex items-center">
@@ -242,7 +242,7 @@ export default function AdminBooks() {
                 1000
               </span>
             </span>
-            <ul className="inline-flex items-stretch -space-x-px">
+            <ul className="inline-flex items-stretch space-x-px">
               <li>
                 <Link
                   to="#"
@@ -342,7 +342,7 @@ export default function AdminBooks() {
             </ul>
           </nav>
         </div>
-      </section>
+      </div>
     </>
   );
 }

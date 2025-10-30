@@ -105,7 +105,7 @@ export default function ShowBook() {
                     href="#"
                     className="text-sm font-medium leading-none text-gray-900 underline hover:no-underline dark:text-white"
                   >
-                    345 Reviews
+                    {book.stock} in stock
                   </a>
                 </div>
               </div>

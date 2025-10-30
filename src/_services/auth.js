@@ -26,11 +26,6 @@ export const logout = async ({ token }) => {
   }
 }
 
-
-
-
-
-
 export const useDecodeToken = (token) => {
   const { decodedToken, isExpired } = useJwt(token);
 

@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
-// 🔹 Pindahkan InputField ke luar
+// 🔹 Komponen InputField (tidak berubah)
 function InputField({ label, type, name, placeholder, value, error, onChange }) {
   return (
     <div>
@@ -29,66 +30,77 @@ function InputField({ label, type, name, placeholder, value, error, onChange }) 
 }
 
 export default function Register() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
-    fullName: "",
+    name: "",
     email: "",
-    username: "",
     password: "",
     confirmPassword: "",
   });
 
   const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
+  // 🔹 Validasi frontend
   const validateForm = () => {
     let tempErrors = {};
 
-    if (!formData.fullName.trim()) {
-      tempErrors.fullName = "Full name is required";
-    } else if (formData.fullName.length < 3) {
-      tempErrors.fullName = "Full name must be at least 3 characters";
-    }
+    if (!formData.name.trim()) tempErrors.name = "Full name is required";
+    else if (formData.name.length < 3)
+      tempErrors.name = "Full name must be at least 3 characters";
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.email) {
-      tempErrors.email = "Email is required";
-    } else if (!emailRegex.test(formData.email)) {
+    if (!formData.email) tempErrors.email = "Email is required";
+    else if (!emailRegex.test(formData.email))
       tempErrors.email = "Please enter a valid email address";
-    }
 
-    if (!formData.username) {
-      tempErrors.username = "Username is required";
-    } else if (formData.username.length < 4) {
-      tempErrors.username = "Username must be at least 4 characters";
-    }
+    if (!formData.password) tempErrors.password = "Password is required";
+    else if (formData.password.length < 8)
+      tempErrors.password = "Password must be at least 8 characters";
 
-    if (!formData.password) {
-      tempErrors.password = "Password is required";
-    } else if (formData.password.length < 6) {
-      tempErrors.password = "Password must be at least 6 characters";
-    }
-
-    if (!formData.confirmPassword) {
+    if (!formData.confirmPassword)
       tempErrors.confirmPassword = "Please confirm your password";
-    } else if (formData.password !== formData.confirmPassword) {
+    else if (formData.password !== formData.confirmPassword)
       tempErrors.confirmPassword = "Passwords do not match";
-    }
 
     setErrors(tempErrors);
     return Object.keys(tempErrors).length === 0;
   };
 
+  // 🔹 Handle input
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  // 🔹 Handle submit
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validateForm()) {
-      console.log("Form data:", formData);
+    setApiError("");
+    setSuccessMessage("");
+
+    if (!validateForm()) return;
+
+    try {
+      const response = await axios.post("http://localhost:8000/api/register", {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+      });
+
+      if (response.data.success) {
+        setSuccessMessage("Account created successfully!");
+        setTimeout(() => navigate("/login"), 1500); // redirect ke login
+      }
+    } catch (error) {
+      if (error.response?.status === 422) {
+        // Laravel validation errors
+        setErrors(error.response.data);
+      } else {
+        setApiError("Something went wrong. Please try again later.");
+      }
     }
   };
 
@@ -100,14 +112,24 @@ export default function Register() {
             <h1 className="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
               Create an account
             </h1>
+
+            {apiError && (
+              <p className="text-sm text-red-500 text-center">{apiError}</p>
+            )}
+            {successMessage && (
+              <p className="text-sm text-green-500 text-center">
+                {successMessage}
+              </p>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
               <InputField
                 label="Full Name"
                 type="text"
-                name="fullName"
+                name="name"
                 placeholder="John Doe"
-                value={formData.fullName}
-                error={errors.fullName}
+                value={formData.name}
+                error={errors.name}
                 onChange={handleChange}
               />
               <InputField
@@ -117,15 +139,6 @@ export default function Register() {
                 placeholder="name@example.com"
                 value={formData.email}
                 error={errors.email}
-                onChange={handleChange}
-              />
-              <InputField
-                label="Username"
-                type="text"
-                name="username"
-                placeholder="johndoe123"
-                value={formData.username}
-                error={errors.username}
                 onChange={handleChange}
               />
               <InputField
@@ -172,12 +185,14 @@ export default function Register() {
                   </label>
                 </div>
               </div>
+
               <button
                 type="submit"
                 className="w-full text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:outline-none focus:ring-indigo-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-indigo-600 dark:hover:bg-indigo-700 dark:focus:ring-indigo-800"
               >
                 Create an account
               </button>
+
               <p className="text-sm font-light text-gray-500 dark:text-gray-400">
                 Already have an account?{" "}
                 <Link
